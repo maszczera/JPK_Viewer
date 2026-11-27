@@ -1,3 +1,3 @@
-PyQt6
-pandas
-lxml
+PyQt6==6.12.1
+pandas==3.1.1
+lxml==6.1.3
