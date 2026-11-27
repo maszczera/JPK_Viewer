@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QH
                              QCheckBox, QDialogButtonBox, QFrame)
 from PyQt6.QtCore import Qt, QTimer, QSettings
 
-from config import resource_path, JPK_DESCRIPTIONS, NETTO_TAGS, VAT_TAGS, MF_ORDER
+from config import resource_path, get_xsd_path, JPK_DESCRIPTIONS, NETTO_TAGS, VAT_TAGS, MF_ORDER
 from models import PandasModel, CustomProxyModel
 from dialogs import SettingsDialog, ValidationErrorsDialog, SemanticErrorsDialog, SummaryDialog
 
@@ -28,7 +28,7 @@ try:
             return None
 except ImportError: lxml_etree = None
 
-logging.basicConfig(filename='jpk_debug.log', level=logging.INFO, format='%(asctime)s - %(message)s')
+logging.basicConfig(filename=resource_path('jpk_debug.log'), level=logging.INFO, format='%(asctime)s - %(message)s')
 
 # --- ZWERYFIKOWANA BAZA URZĘDÓW DO WIZYTÓWKI ---
 US_DICT = {
@@ -320,7 +320,7 @@ class JPKApp(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Wybierz XML", "", "XML (*.xml)")
         if not path: return
         
-        xsd_path = resource_path(self.settings.value("xsd_path", "schema_v7m.xsd"))
+        xsd_path = get_xsd_path(self.settings)
         if lxml_etree and os.path.exists(xsd_path):
             try:
                 parser = lxml_etree.XMLParser(); parser.resolvers.add(LocalXSDResolver(os.path.dirname(xsd_path)))
@@ -1034,8 +1034,7 @@ class JPKApp(QMainWindow):
             self.original_tree.write(out_buffer, encoding='UTF-8', xml_declaration=True)
             out_buffer.seek(0)
             
-            raw_xsd_path = self.settings.value("xsd_path", "schema_v7m.xsd")
-            xsd_path = resource_path(raw_xsd_path)
+            xsd_path = get_xsd_path(self.settings)
             
             if lxml_etree and os.path.exists(xsd_path):
                 try:

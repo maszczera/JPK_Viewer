@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
 from PyQt6.QtCore import Qt, QSettings
 from PyQt6.QtGui import QColor
 import pandas as pd
+from config import get_xsd_path
 
 class SettingsDialog(QDialog):
     def __init__(self, parent=None):
@@ -16,7 +17,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(QLabel("Ścieżka do pliku schematu XSD:"))
         xsd_layout = QHBoxLayout()
         self.xsd_input = QLineEdit()
-        self.xsd_input.setText(self.settings.value("xsd_path", "schema_v7m.xsd"))
+        self.xsd_input.setText(get_xsd_path(self.settings))
         self.btn_browse_xsd = QPushButton("Przeglądaj...")
         self.btn_browse_xsd.clicked.connect(self.browse_xsd)
         xsd_layout.addWidget(self.xsd_input)

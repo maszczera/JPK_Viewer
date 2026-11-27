@@ -5,8 +5,15 @@ def resource_path(relative_path):
     try:
         base_path = sys._MEIPASS
     except Exception:
-        base_path = os.path.abspath(".")
+        base_path = os.path.dirname(os.path.abspath(__file__))
     return os.path.join(base_path, relative_path)
+
+DEFAULT_XSD = os.path.join("schemat3", "schemat.xsd")
+
+def get_xsd_path(settings):
+    """Ścieżka XSD z ustawień; jeśli plik nie istnieje (np. po przeniesieniu projektu) - schemat z repo."""
+    path = resource_path(settings.value("xsd_path", DEFAULT_XSD) or DEFAULT_XSD)
+    return path if os.path.exists(path) else resource_path(DEFAULT_XSD)
 
 JPK_DESCRIPTIONS = {
     "K_10": "Sprzedaż zwolniona z VAT",
